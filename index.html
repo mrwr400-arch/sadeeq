@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صديق</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#000;--brown:#1A1A1A;--brown2:#fff;--beige:#fff;--beige2:#fff;--tan:#aaa}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--black);display:flex;justify-content:center}
+.app{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#chat{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+#empty{margin:auto}
+.logo{font-family:"Reem Kufi",Tajawal,sans-serif;font-weight:700;font-size:72px;line-height:1.2;color:var(--beige);padding-bottom:6px;border-bottom:4px solid var(--brown2)}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.8;white-space:pre-wrap;font-size:16px}
+.u{align-self:flex-start;background:var(--brown);color:#fff;border:1px solid #444}
+.b{align-self:flex-end;background:var(--beige);color:var(--black)}
+form{display:flex;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid #333}
+textarea{flex:1;resize:none;font:inherit;font-size:16px;padding:10px;border-radius:14px;border:1px solid var(--brown2);background:#0D0D0D;color:var(--beige2)}
+textarea::placeholder{color:var(--tan)}
+button{font:inherit;font-weight:700;padding:0 18px;border:0;border-radius:14px;background:var(--beige);color:var(--black)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--tan)}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="chat">
+<div id="empty">
+<div class="logo">صديق</div>
+</div>
+</div>
+<form id="f"><textarea id="t" rows="2" placeholder="اكتب رسالتك"></textarea><button>إرسال</button></form>
+</div>
+<script>
+const chat=document.getElementById("chat"),t=document.getElementById("t");
+let history=[];
+function add(text,cls){
+  const e=document.getElementById("empty"); if(e) e.remove();
+  const d=document.createElement("div");d.className="m "+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+document.getElementById("f").onsubmit=async e=>{
+  e.preventDefault();
+  const q=t.value.trim(); if(!q) return;
+  t.value=""; add(q,"u"); history.push({role:"user",content:q});
+  const wait=add("...","b");
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error);
+    wait.textContent=d.reply; history.push({role:"assistant",content:d.reply});
+  }catch(err){wait.textContent="حصل خطأ: "+err.message; history.pop();}
+};
+</script>
+</body>
+  </html>
+  
